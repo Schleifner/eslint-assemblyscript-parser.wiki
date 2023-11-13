@@ -8,9 +8,7 @@
 
 > The definition of tstree is different from that of estree, presumably because estree is not very friendly to the syntax like `export function func(){} `  in versions of typescript after es5.  In estree, `export` in `export function...` is created as a new node, causing the `@lazy` decorator ~~previously deleted in modifier~~ to be restored, and the `@lazy node` is `re-synthesized`, `lexically analyzed` as a token, and ultimately put into the node of ast as an `identity`, whereas in typescript the `@lazy` decorator should stay in `trivia` and not in the `ast`, which means that `@lazy` will be correctly ignored and the rest of the code checking will be done smoothly. Overall, estree's incompatibility with the `export function` syntax leads to the error.
 ## Specifically
-In the eslint-assemblyscript-parser project **`test branch`** [function override](https://github.com/Schleifner/eslint-assemblyscript-parser/blob/test/src/asParser.cjs), I'm trying to modify part of content between one tsTree converting to a esTree.  
-Specifically, I'm trying to remove decorators in tsTree that are related to assemblyscript-specific syntax to make typescript-parser support assemblyscript.  
-In the `astconverter` function of @typescript-eslint/parser, add a layer of processing to ast during tsTree passing to esTree.  
+In the eslint-assemblyscript-parser project **`test branch`** [function override](https://github.com/Schleifner/eslint-assemblyscript-parser/blob/test/src/asParser.cjs), I'm trying to modify part of content between one tsTree converting to a esTree.  Specifically, I'm trying to remove decorators in tsTree that are related to assemblyscript-specific syntax to make typescript-parser support assemblyscript.  In the `astconverter` function of @typescript-eslint/parser, add a layer of processing to ast during tsTree passing to esTree.  
 ```javascript
 // node_modules/@typescript-eslint/typescript-estree/dist/ast-converter.js
 const transformerFactory = (context) => {
@@ -79,3 +77,7 @@ function addSyntheticNodes(nodes, pos, end, parent2) {
       }  
 ... 
 ```
+All in all, without `export`  
+->> there would be no call to add a new node specific to the `estree`.  
+->> There would be no call to `addSyntheticNodes`  
+->> and no new node would be generated for `@lazy`, which is previos legal as trivia in tsTree.  
