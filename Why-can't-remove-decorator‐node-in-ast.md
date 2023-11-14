@@ -1,4 +1,4 @@
-# remove the decorator by returning undefined is not feasible
+# remove decorators by `return undefined` may not feasible
 ## Let's start with the conclusion to save your time.  
 
 The definition of tstree is different from that of estree, presumably because estree is not very friendly to the syntax like `export function func(){} `  in versions of typescript after es5.  In estree, `export` in `export function...` is created as a new node, causing the `@lazy` decorator ~~previously deleted in modifier~~ to be restored, and the `@lazy node` is `re-synthesized`, `lexically analyzed` as a token, and ultimately put into the node of ast as an `identity`, whereas in typescript the `@lazy` decorator should stay in `trivia` and not in the `ast`, which means that `@lazy` will be correctly ignored and the rest of the code checking will be done smoothly. Overall, estree's incompatibility with the `export function` syntax leads to the error.
@@ -78,3 +78,8 @@ All in all, without `export`
 ->> and no new node would be generated for `@lazy`, which is previos legal as trivia in tsTree.  
   
 # Can not remove the decorator by changing `modifier-range` of node  
+## By modifying range why doesn't work?
+
+Modify array will have other modify and decorator cross appear, directly change the start and end of the range is obviously not right, although this situation does not know whether it will occur, but theoretically it is possible.  
+### On the other hand,  
+Parent and child nodes are overlapping in content, and changing the `RANGE` of only one node does not guarantee that the final result will be as expected; it is difficult to change every layer of nodes involved, and there may be other checks afterwards
